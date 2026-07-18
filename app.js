@@ -19,6 +19,12 @@ app.use(logger);
 app.use(limiter);
 
 app.use("/api/v1", routes);
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "Military Asset Management API is running 🚀",
+  });
+});
 
 app.use(notFound);
 
