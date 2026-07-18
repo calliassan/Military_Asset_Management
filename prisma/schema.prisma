@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String       @id @default(cuid())
+  name        String
+  email       String       @unique
+  password    String
+  role        Role
+  baseId      String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  assignments Assignment[]
+  auditLogs   AuditLog[]
+  purchases   Purchase[]
+  transfers   Transfer[]
+  base        Base?        @relation(fields: [baseId], references: [id])
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+model Base {
+  id            String       @id @default(cuid())
+  name          String       @unique
+  location      String
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  assignments   Assignment[]
+  inventory     Inventory[]
+  purchases     Purchase[]
+  fromTransfers Transfer[]   @relation("FromBase")
+  toTransfers   Transfer[]   @relation("ToBase")
+  users         User[]
+
+  @@index([name])
+  @@map("bases")
+}
+
+model Equipment {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  category    String
+  description String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  assignments Assignment[]
+  inventory   Inventory[]
+  purchases   Purchase[]
+  transfers   Transfer[]
+
+  @@index([name])
+  @@index([category])
+  @@map("equipment")
+}
+
+model Inventory {
+  id          String    @id @default(cuid())
+  baseId      String
+  equipmentId String
+  quantity    Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  base        Base      @relation(fields: [baseId], references: [id], onDelete: Cascade)
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  @@unique([baseId, equipmentId])
+  @@index([baseId])
+  @@index([equipmentId])
+  @@map("inventory")
+}
+
+model Purchase {
+  id          String    @id @default(cuid())
+  baseId      String
+  equipmentId String
+  createdBy   String
+  quantity    Int
+  unitPrice   Float
+  supplier    String
+  createdAt   DateTime  @default(now())
+  base        Base      @relation(fields: [baseId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [createdBy], references: [id])
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  @@index([baseId])
+  @@index([equipmentId])
+  @@map("purchases")
+}
+
+model Transfer {
+  id            String    @id @default(cuid())
+  fromBaseId    String
+  toBaseId      String
+  equipmentId   String
+  transferredBy String
+  quantity      Int
+  remarks       String?
+  createdAt     DateTime  @default(now())
+  equipment     Equipment @relation(fields: [equipmentId], references: [id])
+  fromBase      Base      @relation("FromBase", fields: [fromBaseId], references: [id])
+  toBase        Base      @relation("ToBase", fields: [toBaseId], references: [id])
+  user          User      @relation(fields: [transferredBy], references: [id])
+
+  @@map("transfers")
+}
+
+model Assignment {
+  id          String         @id @default(cuid())
+  baseId      String
+  equipmentId String
+  assignedBy  String
+  assignedTo  String?
+  quantity    Int
+  type        AssignmentType
+  remarks     String?
+  createdAt   DateTime       @default(now())
+  user        User           @relation(fields: [assignedBy], references: [id])
+  base        Base           @relation(fields: [baseId], references: [id])
+  equipment   Equipment      @relation(fields: [equipmentId], references: [id])
+
+  @@map("assignments")
+}
+
+model AuditLog {
+  id        String      @id @default(cuid())
+  userId    String
+  action    AuditAction
+  tableName String
+  recordId  String
+  oldData   Json?
+  newData   Json?
+  createdAt DateTime    @default(now())
+  user      User        @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("audit_logs")
+}
+
+enum Role {
+  ADMIN
+  COMMANDER
+  LOGISTICS_OFFICER
+}
+
+enum AssignmentType {
+  ASSIGNED
+  EXPENDED
+}
+
+enum AuditAction {
+  LOGIN
+  LOGOUT
+  CREATE
+  UPDATE
+  DELETE
+  PURCHASE
+  TRANSFER
+  ASSIGNMENT
+  EXPENDITURE
+}
