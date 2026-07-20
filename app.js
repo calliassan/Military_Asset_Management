@@ -7,6 +7,7 @@ const routes = require("./routes");
 const notFound = require("./middleware/notFound.middleware");
 const errorHandler = require("./middleware/error.middleware");
 const assignmentRoutes = require("./routes/assignment.routes");
+const auditRoutes = require("./routes/audit.routes");
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.use(logger);
 app.use(limiter);
 
 app.use("/api/v1", routes);
+app.use("/api/v1/audit", auditRoutes);
 app.get("/", (req, res) => {
   res.json({
     success: true,

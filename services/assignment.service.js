@@ -51,18 +51,18 @@ exports.create = async (payload, user) => {
     });
 
     // Audit Log
-    await auditRepository.create(tx, {
-      userId: user.id,
-      action: type === "ASSIGNED" ? "ASSIGNMENT" : "EXPENDITURE",
-      tableName: "Assignment",
-      recordId: assignment.id,
-      oldData: {
-        quantity: inventory.quantity,
-      },
-      newData: {
-        quantity: inventory.quantity - quantity,
-      },
-    });
+    // await auditRepository.create(tx, {
+    //   userId: user.id,
+    //   action: type === "ASSIGNED" ? "ASSIGNMENT" : "EXPENDITURE",
+    //   tableName: "Assignment",
+    //   recordId: assignment.id,
+    //   oldData: {
+    //     quantity: inventory.quantity,
+    //   },
+    //   newData: {
+    //     quantity: inventory.quantity - quantity,
+    //   },
+    // });
 
     return assignment;
   });
