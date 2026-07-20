@@ -1,8 +1,8 @@
 import { Box, Toolbar } from "@mui/material";
 import { Outlet } from "react-router-dom";
 
-import Navbar from "../components/nav";
-import Sidebar from "../components/sidebar";
+import Navbar from "../components/Nav";
+import Sidebar from "../components/Sidebar";
 
 const DashboardLayout = () => {
   return (
