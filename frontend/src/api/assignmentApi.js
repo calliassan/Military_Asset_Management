@@ -1,7 +1,7 @@
 import api from "./axios";
 
-export const getAssignments = (params) => api.get("/assignment", { params });
+export const getAssignments = (params) => api.get("/assignments", { params });
 
-export const getAssignmentById = (id) => api.get(`/assignment/${id}`);
+export const getAssignmentById = (id) => api.get(`/assignments/${id}`);
 
-export const createAssignment = (data) => api.post("/assignment", data);
+export const createAssignment = (data) => api.post("/assignments", data);

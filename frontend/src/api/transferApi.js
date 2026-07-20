@@ -1,7 +1,7 @@
 import api from "./axios";
 
-export const getTransfers = (params) => api.get("/transfer", { params });
+export const getTransfers = (params) => api.get("/transfers", { params });
 
-export const getTransferById = (id) => api.get(`/transfer/${id}`);
+export const getTransferById = (id) => api.get(`/transfers/${id}`);
 
-export const createTransfer = (data) => api.post("/transfer", data);
+export const createTransfer = (data) => api.post("/transfers", data);

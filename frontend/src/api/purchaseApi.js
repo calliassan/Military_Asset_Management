@@ -1,7 +1,7 @@
 import api from "./axios";
 
-export const getPurchases = (params) => api.get("/purchase", { params });
+export const getPurchases = (params) => api.get("/purchases", { params });
 
-export const getPurchaseById = (id) => api.get(`/purchase/${id}`);
+export const getPurchaseById = (id) => api.get(`/purchases/${id}`);
 
-export const createPurchase = (data) => api.post("/purchase", data);
+export const createPurchase = (data) => api.post("/purchases", data);
